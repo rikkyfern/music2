@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RetroAmp</title>
+<style>
+:root{--bg:#232332;--bg2:#2e2e44;--edge:#5a5a7a;--lcd:#000;--fg:#00ff66;--fg2:#00aa44;--accent:#ffcc00;--btn:#3b3b58;--skin:none;--skinop:.35}
+body[data-theme=neon]{--bg:#12001f;--bg2:#220038;--edge:#ff2bd6;--fg:#00f0ff;--fg2:#0085a0;--accent:#ff2bd6;--btn:#350050}
+body[data-theme=amber]{--bg:#2a1a0a;--bg2:#3b2610;--edge:#a8691f;--fg:#ffb000;--fg2:#a06d00;--accent:#ff6a00;--btn:#4d3114}
+body[data-theme=ice]{--bg:#dfe7f2;--bg2:#c8d4e6;--edge:#7f93b3;--lcd:#0b1a2b;--fg:#6cf;--fg2:#3a7ca8;--accent:#e63b5a;--btn:#b9c7de}
+body[data-theme=ice] .btn,body[data-theme=ice] h3,body[data-theme=ice] .row,body[data-theme=ice] select,body[data-theme=ice] label,body[data-theme=ice] .small{color:#122}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#0c0c14;font-family:Tahoma,Verdana,sans-serif;color:#ddd;display:flex;justify-content:center;padding:10px}
+.wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px}
+.win{position:relative;background:var(--bg);border:2px solid var(--edge);border-radius:6px;overflow:hidden;box-shadow:0 6px 24px #000a}
+.win::before{content:"";position:absolute;inset:0;background:var(--skin) center/cover no-repeat;opacity:var(--skinop);pointer-events:none}
+.win>*{position:relative}
+.title{background:linear-gradient(90deg,var(--edge),var(--bg2));padding:3px 8px;font-size:11px;font-weight:bold;letter-spacing:2px;color:#fff;display:flex;justify-content:space-between;text-transform:uppercase}
+.body{padding:8px}
+.lcd{background:var(--lcd);border:2px inset var(--edge);padding:6px;border-radius:3px;font-family:"Courier New",monospace;color:var(--fg)}
+.top{display:flex;gap:8px;align-items:center}
+#time{font-size:34px;font-weight:bold;letter-spacing:2px;text-shadow:0 0 8px var(--fg);min-width:110px}
+canvas{width:100%;height:46px;display:block;background:#000}
+#marq{white-space:nowrap;overflow:hidden;font-size:13px;margin-top:4px;border-top:1px solid var(--fg2);padding-top:3px}
+#marq span{display:inline-block;padding-left:100%;animation:m 12s linear infinite}
+@keyframes m{to{transform:translateX(-100%)}}
+.info{font-size:10px;color:var(--fg2);display:flex;gap:10px;margin-top:3px;flex-wrap:wrap}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;background:var(--lcd);border:1px solid var(--edge);border-radius:4px;width:100%;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:3px;background:var(--accent);border:1px solid #000}
+.row{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:11px}
+.row label{min-width:30px}
+.btns{display:flex;gap:5px;margin-top:6px}
+.btn{flex:1;background:var(--btn);border:1px solid var(--edge);border-bottom-width:3px;color:#eee;padding:9px 0;border-radius:4px;font-size:15px;cursor:pointer}
+.btn:active{border-bottom-width:1px;transform:translateY(2px)}
+.btn.on{color:var(--accent);box-shadow:0 0 6px var(--accent)}
+.btn.sm{font-size:11px;padding:7px 8px;flex:none}
+#plist{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;background:var(--lcd);border:2px inset var(--edge);font-family:"Courier New",monospace;font-size:12px}
+#plist li{padding:5px 6px;color:var(--fg);display:flex;gap:6px;cursor:pointer;border-bottom:1px solid #ffffff10}
+#plist li.cur{background:var(--fg2);color:#000;font-weight:bold}
+#plist li .n{opacity:.6;min-width:22px}
+#plist li .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plist li .x{color:#f55;padding:0 4px}
+#plist li.drag{outline:1px dashed var(--accent)}
+select,input[type=text]{background:var(--lcd);color:var(--fg);border:1px solid var(--edge);border-radius:3px;padding:6px;font-size:12px;flex:1;min-width:0}
+.eq{display:flex;gap:4px;justify-content:space-between;margin-top:6px}
+.eq div{flex:1;text-align:center;font-size:9px;color:var(--fg)}
+.eq input{writing-mode:vertical-lr;direction:rtl;height:90px;width:14px;margin:2px auto}
+.tabs{display:flex;gap:4px}
+.tabs .btn{font-size:11px;padding:6px 0}
+.pane{display:none}.pane.show{display:block}
+.skins{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{width:46px;height:30px;border-radius:4px;border:2px solid var(--edge);cursor:pointer}
+#btlog{list-style:none;padding:0;margin:6px 0 0;font-size:11px;max-height:130px;overflow:auto}
+#btlog li{padding:3px 0;border-bottom:1px solid #ffffff18;color:var(--fg)}
+.small{font-size:10px;opacity:.75;margin-top:6px;line-height:1.4}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:5px}
+.dot.ok{background:#3f6;box-shadow:0 0 6px #3f6}
+.dev{padding:5px;border:1px solid var(--edge);border-radius:4px;margin-top:4px;font-size:12px;color:var(--fg);background:var(--lcd);display:flex;justify-content:space-between;gap:6px;align-items:center}
+</style>
+</head>
+<body data-theme="classic">
+<div class="wrap">
+
+<!-- PLAYER -->
+<div class="win" id="player">
+  <div class="title"><span>▶ RetroAmp</span><span id="btBadge"><span class="dot" id="btDot"></span>BT</span></div>
+  <div class="body">
+    <div class="lcd">
+      <div class="top"><div id="time">00:00</div><canvas id="vis" width="300" height="46"></canvas></div>
+      <div id="marq"><span id="marqt">*** RetroAmp *** Add songs to start ***</span></div>
+      <div class="info"><span id="inf1">-- kbps</span><span id="inf2">STEREO</span><span id="inf3">0 tracks</span></div>
+    </div>
+    <input type="range" id="seek" min="0" max="1000" value="0">
+    <div class="row"><label>VOL</label><input type="range" id="vol" min="0" max="100" value="80">
+      <label>BAL</label><input type="range" id="bal" min="-100" max="100" value="0"></div>
+    <div class="btns">
+      <button class="btn" id="bPrev">⏮</button>
+      <button class="btn" id="bPlay">▶</button>
+      <button class="btn" id="bPause">⏸</button>
+      <button class="btn" id="bStop">⏹</button>
+      <button class="btn" id="bNext">⏭</button>
+    </div>
+    <div class="btns">
+      <button class="btn sm" id="bShuf">🔀 Shuffle</button>
+      <button class="btn sm" id="bRep">🔁 Off</button>
+      <button class="btn sm" id="bAdd" style="flex:1">⏏ Add songs</button>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="btn on" data-pane="pPl">Playlist</button>
+  <button class="btn" data-pane="pEq">EQ</button>
+  <button class="btn" data-pane="pSk">Skin</button>
+  <button class="btn" data-pane="pBt">Bluetooth</button>
+</div>
+
+<!-- PLAYLIST -->
+<div class="win pane show" id="pPl">
+  <div class="title"><span>Playlist Editor</span><span id="plName"></span></div>
+  <div class="body">
+    <div class="row" style="margin-top:0">
+      <select id="plSel"></select>
+      <button class="btn sm" id="plNew">＋ New</button>
+      <button class="btn sm" id="plRen">✎</button>
+      <button class="btn sm" id="plDel">🗑</button>
+    </div>
+    <ul id="plist" style="margin-top:8px"></ul>
+    <div class="btns">
+      <button class="btn sm" id="plClear" style="flex:1">Clear list</button>
+      <button class="btn sm" id="plMove" style="flex:1">Move to…</button>
+    </div>
+    <div class="small">Songs are saved inside this browser (IndexedDB), so your playlists are still here next time. Drag a song to reorder. Tap a song to play.</div>
+  </div>
+</div>
+
+<!-- EQ -->
+<div class="win pane" id="pEq">
+  <div class="title"><span>Equalizer</span></div>
+  <div class="body">
+    <div class="row" style="margin-top:0"><label>Preset</label>
+      <select id="eqPre"><option>Flat</option><option>Bass Boost</option><option>Rock</option><option>Pop</option><option>Dance</option><option>Vocal</option><option>Treble</option></select></div>
+    <div class="eq" id="eqBox"></div>
+  </div>
+</div>
+
+<!-- SKIN -->
+<div class="win pane" id="pSk">
+  <div class="title"><span>Skin Browser</span></div>
+  <div class="body">
+    <div class="small" style="margin-top:0">Color themes</div>
+    <div class="skins">
+      <div class="chip" data-t="classic" style="background:linear-gradient(135deg,#232332,#00ff66)"></div>
+      <div class="chip" data-t="neon" style="background:linear-gradient(135deg,#12001f,#00f0ff,#ff2bd6)"></div>
+      <div class="chip" data-t="amber" style="background:linear-gradient(135deg,#2a1a0a,#ffb000)"></div>
+      <div class="chip" data-t="ice" style="background:linear-gradient(135deg,#dfe7f2,#66ccff)"></div>
+    </div>
+    <div class="btns">
+      <button class="btn sm" id="skPick" style="flex:1">🖼 Pick picture from gallery</button>
+      <button class="btn sm" id="skClr">✖ Remove</button>
+    </div>
+    <div class="row"><label style="min-width:70px">Picture visibility</label><input type="range" id="skOp" min="5" max="100" value="35"></div>
+    <div class="small">Your picture is used as the player background. It's stored on this device only.</div>
+  </div>
+</div>
+
+<!-- BLUETOOTH -->
+<div class="win pane" id="pBt">
+  <div class="title"><span>Audio Output / Bluetooth</span></div>
+  <div class="body">
+    <div class="lcd" id="btStatus" style="font-size:12px">Checking audio outputs…</div>
+    <div id="devs"></div>
+    <div class="btns">
+      <button class="btn sm" id="btScan" style="flex:1">📡 Scan Bluetooth device</button>
+      <button class="btn sm" id="btRef">↻</button>
+    </div>
+    <ul id="btlog"></ul>
+    <div class="small">The player listens for audio devices being plugged in or removed (Bluetooth headset, speaker, wired). "Scan" asks the browser to pair-read a nearby Bluetooth device (name and battery, if it shares it). Works best in Chrome on Android. iPhone/Safari does not allow web pages to read Bluetooth details.</div>
+  </div>
+</div>
+
+</div>
+<input type="file" id="fAudio" accept="audio/*" multiple hidden>
+<input type="file" id="fImg" accept="image/*" hidden>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const audio=new Audio(); audio.preload='metadata';
+
+/* ---------- IndexedDB ---------- */
+let db;
+const dbReady=new Promise((res,rej)=>{
+  const r=indexedDB.open('retroamp',1);
+  r.onupgradeneeded=e=>{const d=e.target.result;
+    const t=d.createObjectStore('tracks',{keyPath:'id',autoIncrement:true});t.createIndex('pl','pl');
+    d.createObjectStore('kv');};
+  r.onsuccess=e=>{db=e.target.result;res()};r.onerror=()=>rej(r.error);
+});
+const tx=(s,m='readonly')=>db.transaction(s,m).objectStore(s);
+const P=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const kvGet=k=>P(tx('kv').get(k)), kvSet=(k,v)=>P(tx('kv','readwrite').put(v,k)), kvDel=k=>P(tx('kv','readwrite').delete(k));
+
+/* ---------- state ---------- */
+let playlists=JSON.parse(localStorage.getItem('ra_pls')||'["Default"]');
+let curPl=localStorage.getItem('ra_cur')||playlists[0]; if(!playlists.includes(curPl))curPl=playlists[0];
+let tracks=[], idx=-1, shuffle=false, repeat=0, curURL=null;
+const savePls=()=>{localStorage.setItem('ra_pls',JSON.stringify(playlists));localStorage.setItem('ra_cur',curPl)};
+
+async function loadTracks(){
+  await dbReady;
+  const all=await P(tx('tracks').index('pl').getAll(curPl));
+  tracks=all.sort((a,b)=>(a.order??a.id)-(b.order??b.id));
+  render();
+}
+function renderSel(){
+  $('#plSel').innerHTML=playlists.map(p=>`<option ${p===curPl?'selected':''}>${esc(p)}</option>`).join('');
+  $('#plName').textContent=curPl;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clean=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ');
+const fmt=t=>{if(!isFinite(t))t=0;const m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+
+function render(){
+  $('#plist').innerHTML=tracks.map((t,i)=>`<li data-i="${i}" draggable="true" class="${i===idx?'cur':''}"><span class="n">${i+1}.</span><span class="t">${esc(clean(t.name))}</span><span class="x" data-x="${i}">✕</span></li>`).join('')||'<li style="cursor:default;opacity:.6">(empty) — tap "Add songs"</li>';
+  $('#inf3').textContent=tracks.length+' tracks';
+}
+
+/* ---------- adding songs ---------- */
+$('#bAdd').onclick=()=>$('#fAudio').click();
+$('#fAudio').onchange=async e=>{
+  await dbReady;
+  let order=tracks.length?Math.max(...tracks.map(t=>t.order??t.id))+1:0;
+  for(const f of e.target.files){
+    await P(tx('tracks','readwrite').add({pl:curPl,name:f.name,size:f.size,type:f.type,blob:f,order:order++}));
+  }
+  e.target.value='';
+  const wasEmpty=!tracks.length; await loadTracks();
+  if(wasEmpty&&tracks.length)play(0);
+};
+
+/* ---------- audio graph ---------- */
+let ctx,srcNode,filters=[],panner,analyser,gain;
+const BANDS=[60,170,310,600,1000,3000,6000,12000,14000,16000];
+const PRESETS={'Flat':[0,0,0,0,0,0,0,0,0,0],'Bass Boost':[8,7,5,2,0,0,0,0,0,0],'Rock':[5,3,-2,-4,-1,2,5,6,6,6],'Pop':[-2,-1,1,3,5,3,1,-1,-2,-2],'Dance':[7,5,2,0,0,-3,-4,-4,0,0],'Vocal':[-3,-3,-1,2,5,5,4,1,0,-2],'Treble':[-3,-2,-1,0,0,2,5,7,8,9]};
+function initAudio(){
+  if(ctx)return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  srcNode=ctx.createMediaElementSource(audio);
+  filters=BANDS.map((f,i)=>{const b=ctx.createBiquadFilter();b.type=i===0?'lowshelf':i===BANDS.length-1?'highshelf':'peaking';b.frequency.value=f;b.Q.value=1;b.gain.value=+eqVals[i];return b});
+  panner=ctx.createStereoPanner(); panner.pan.value=$('#bal').value/100;
+  analyser=ctx.createAnalyser(); analyser.fftSize=128;
+  let n=srcNode; [...filters,panner,analyser].forEach(x=>{n.connect(x);n=x}); n.connect(ctx.destination);
+  const sink=localStorage.getItem('ra_sink'); if(sink&&ctx.setSinkId)ctx.setSinkId(sink).catch(()=>{});
+  draw();
+}
+let eqVals=JSON.parse(localStorage.getItem('ra_eq')||'[0,0,0,0,0,0,0,0,0,0]');
+$('#eqBox').innerHTML=BANDS.map((f,i)=>`<div><input type="range" min="-12" max="12" value="${eqVals[i]}" data-b="${i}" orient="vertical"><br>${f>=1000?f/1000+'k':f}</div>`).join('');
+$$('#eqBox input').forEach(el=>el.oninput=()=>{const i=+el.dataset.b;eqVals[i]=+el.value;if(filters[i])filters[i].gain.value=+el.value;localStorage.setItem('ra_eq',JSON.stringify(eqVals))});
+$('#eqPre').onchange=e=>{eqVals=[...PRESETS[e.target.value]];$$('#eqBox input').forEach((el,i)=>{el.value=eqVals[i];if(filters[i])filters[i].gain.value=eqVals[i]});localStorage.setItem('ra_eq',JSON.stringify(eqVals))};
+
+/* ---------- visualizer ---------- */
+const cv=$('#vis'),cg=cv.getContext('2d');
+function draw(){
+  requestAnimationFrame(draw);
+  const css=getComputedStyle(document.body),c1=css.getPropertyValue('--fg').trim()||'#0f6',c2=css.getPropertyValue('--accent').trim()||'#fc0';
+  cg.fillStyle='#000';cg.fillRect(0,0,cv.width,cv.height);
+  if(!analyser)return;
+  const d=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(d);
+  const bars=32,w=cv.width/bars;
+  for(let i=0;i<bars;i++){const v=d[i]/255,h=v*cv.height;
+    const g=cg.createLinearGradient(0,cv.height,0,0);g.addColorStop(0,c1);g.addColorStop(1,c2);
+    cg.fillStyle=g;cg.fillRect(i*w+1,cv.height-h,w-2,h)}
+}
+
+/* ---------- playback ---------- */
+async function play(i){
+  if(i<0||i>=tracks.length)return;
+  initAudio(); if(ctx.state==='suspended')await ctx.resume();
+  idx=i; const t=tracks[i];
+  if(curURL)URL.revokeObjectURL(curURL);
+  curURL=URL.createObjectURL(t.blob); audio.src=curURL;
+  try{await audio.play()}catch(e){}
+  const title=clean(t.name);
+  $('#marqt').textContent='*** '+(i+1)+'. '+title+' ***';
+  $('#inf2').textContent=(t.type||'audio').replace('audio/','').toUpperCase();
+  $('#inf1').textContent=(t.size/1048576).toFixed(1)+' MB';
+  document.title='▶ '+title; render();
+  const cur=$('#plist .cur'); if(cur)cur.scrollIntoView({block:'nearest'});
+  if('mediaSession'in navigator){
+    navigator.mediaSession.metadata=new MediaMetadata({title,artist:'RetroAmp',album:curPl});
+  }
+}
+const next=(auto)=>{
+  if(!tracks.length)return;
+  if(auto&&repeat===2)return play(idx);
+  let n=shuffle?Math.floor(Math.random()*tracks.length):idx+1;
+  if(n>=tracks.length){if(repeat===1||!auto)n=0;else{audio.pause();return}}
+  play(n)};
+const prev=()=>{if(audio.currentTime>3)audio.currentTime=0;else play(idx<=0?tracks.length-1:idx-1)};
+audio.onended=()=>next(true);
+$('#bPlay').onclick=()=>{if(idx<0)play(0);else{initAudio();ctx.resume();audio.play()}};
+$('#bPause').onclick=()=>audio.pause();
+$('#bStop').onclick=()=>{audio.pause();audio.currentTime=0};
+$('#bNext').onclick=()=>next(false);$('#bPrev').onclick=prev;
+$('#bShuf').onclick=e=>{shuffle=!shuffle;e.target.classList.toggle('on',shuffle)};
+$('#bRep').onclick=e=>{repeat=(repeat+1)%3;e.target.textContent='🔁 '+['Off','All','One'][repeat];e.target.classList.toggle('on',repeat>0)};
+if('mediaSession'in navigator){
+  [['play',()=>audio.play()],['pause',()=>audio.pause()],['previoustrack',prev],['nexttrack',()=>next(false)]].forEach(([a,f])=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}});
+}
+let seeking=false;
+audio.ontimeupdate=()=>{$('#time').textContent=fmt(audio.currentTime);if(!seeking&&audio.duration)$('#seek').value=audio.currentTime/audio.duration*1000};
+$('#seek').oninput=()=>{seeking=true};
+$('#seek').onchange=()=>{if(audio.duration)audio.currentTime=$('#seek').value/1000*audio.duration;seeking=false};
+audio.volume=.8;
+$('#vol').oninput=e=>audio.volume=e.target.value/100;
+$('#bal').oninput=e=>{if(panner)panner.pan.value=e.target.value/100};
+$('#bal').ondblclick=e=>{e.target.value=0;if(panner)panner.pan.value=0};
+
+/* ---------- playlist UI ---------- */
+$('#plist').onclick=async e=>{
+  const x=e.target.dataset.x;
+  if(x!==undefined){
+    const t=tracks[+x];await P(tx('tracks','readwrite').delete(t.id));
+    if(+x<idx)idx--;else if(+x===idx){audio.pause();idx=-1}
+    await loadTracks();return}
+  const li=e.target.closest('li[data-i]');if(li)play(+li.dataset.i)};
+let dragI=null;
+$('#plist').ondragstart=e=>{const li=e.target.closest('li');if(li)dragI=+li.dataset.i};
+$('#plist').ondragover=e=>{e.preventDefault()};
+$('#plist').ondrop=async e=>{
+  e.preventDefault();const li=e.target.closest('li[data-i]');if(!li||dragI===null)return;
+  const to=+li.dataset.i;if(to===dragI)return;
+  const curId=idx>=0?tracks[idx].id:null;
+  const [m]=tracks.splice(dragI,1);tracks.splice(to,0,m);dragI=null;
+  const st=tx('tracks','readwrite');tracks.forEach((t,i)=>{t.order=i;st.put(t)});
+  idx=curId===null?-1:tracks.findIndex(t=>t.id===curId);render()};
+$('#plSel').onchange=async e=>{curPl=e.target.value;savePls();idx=-1;renderSel();await loadTracks()};
+$('#plNew').onclick=async()=>{const n=(prompt('New playlist name:')||'').trim();if(!n||playlists.includes(n))return;playlists.push(n);curPl=n;savePls();idx=-1;renderSel();await loadTracks()};
+$('#plRen').onclick=async()=>{const n=(prompt('Rename playlist to:',curPl)||'').trim();if(!n||playlists.includes(n))return;
+  const st=tx('tracks','readwrite');tracks.forEach(t=>{t.pl=n;st.put(t)});
+  playlists[playlists.indexOf(curPl)]=n;curPl=n;savePls();renderSel()};
+$('#plDel').onclick=async()=>{
+  if(playlists.length<2)return alert('You need at least one playlist.');
+  if(!confirm('Delete playlist "'+curPl+'" and its songs?'))return;
+  const st=tx('tracks','readwrite');tracks.forEach(t=>st.delete(t.id));
+  playlists=playlists.filter(p=>p!==curPl);curPl=playlists[0];savePls();audio.pause();idx=-1;renderSel();await loadTracks()};
+$('#plClear').onclick=async()=>{if(!tracks.length||!confirm('Clear all songs in this playlist?'))return;
+  const st=tx('tracks','readwrite');tracks.forEach(t=>st.delete(t.id));audio.pause();idx=-1;await loadTracks()};
+$('#plMove').onclick=async()=>{
+  if(idx<0)return alert('Play/select a song first, then move it.');
+  const others=playlists.filter(p=>p!==curPl);if(!others.length)return alert('Create another playlist first.');
+  const n=prompt('Move current song to which playlist?\n'+others.join(', '));if(!others.includes(n))return;
+  const t=tracks[idx];t.pl=n;t.order=Date.now();await P(tx('tracks','readwrite').put(t));
+  audio.pause();idx=-1;await loadTracks()};
+
+/* ---------- tabs ---------- */
+$$('.tabs .btn').forEach(b=>b.onclick=()=>{
+  $$('.tabs .btn').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.pane').forEach(p=>p.classList.toggle('show',p.id===b.dataset.pane))});
+
+/* ---------- skins ---------- */
+function setTheme(t){document.body.dataset.theme=t;localStorage.setItem('ra_theme',t)}
+$$('.chip').forEach(c=>c.onclick=()=>setTheme(c.dataset.t));
+setTheme(localStorage.getItem('ra_theme')||'classic');
+let skinURL=null;
+function applySkin(blob){
+  if(skinURL)URL.revokeObjectURL(skinURL);
+  if(!blob){skinURL=null;document.body.style.setProperty('--skin','none');return}
+  skinURL=URL.createObjectURL(blob);document.body.style.setProperty('--skin',`url("${skinURL}")`)}
+$('#skPick').onclick=()=>$('#fImg').click();
+$('#fImg').onchange=async e=>{const f=e.target.files[0];if(!f)return;await dbReady;await kvSet('skin',f);applySkin(f);e.target.value=''};
+$('#skClr').onclick=async()=>{await dbReady;await kvDel('skin');applySkin(null)};
+$('#skOp').oninput=e=>{document.body.style.setProperty('--skinop',e.target.value/100);localStorage.setItem('ra_skop',e.target.value)};
+const so=localStorage.getItem('ra_skop');if(so){$('#skOp').value=so;document.body.style.setProperty('--skinop',so/100)}
+
+/* ---------- Bluetooth / audio outputs ---------- */
+const blog=m=>{const li=document.createElement('li');li.textContent=new Date().toLocaleTimeString()+'  '+m;$('#btlog').prepend(li)};
+let lastOut=[];
+async function listOutputs(logChanges){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){$('#btStatus').textContent='This browser cannot list audio outputs.';return}
+  const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput');
+  const names=devs.map(d=>d.label||('Output '+d.deviceId.slice(0,6)));
+  if(logChanges){
+    names.filter(n=>!lastOut.includes(n)).forEach(n=>blog('➕ Connected: '+n));
+    lastOut.filter(n=>!names.includes(n)).forEach(n=>blog('➖ Disconnected: '+n));
+  }
+  lastOut=names;
+  const sink=localStorage.getItem('ra_sink')||'default';
+  $('#devs').innerHTML=devs.map((d,i)=>`<div class="dev"><span>🔈 ${esc(names[i])}</span><button class="btn sm" data-sink="${esc(d.deviceId)}">${d.deviceId===sink?'✔ In use':'Use'}</button></div>`).join('');
+  const bt=names.filter(n=>/bluetooth|bt|buds|airpods|headset|speaker|jbl|sony|bose|wh-|wf-/i.test(n));
+  $('#btDot').classList.toggle('ok',bt.length>0);
+  $('#btStatus').innerHTML=bt.length?`🟢 Bluetooth audio detected:<br>${bt.map(esc).join('<br>')}`:`⚪ No Bluetooth audio detected<br><span style="opacity:.7">${names.length} output(s) found</span>`;
+}
+$('#devs').onclick=async e=>{
+  const id=e.target.dataset.sink;if(!id)return;
+  try{
+    if(ctx&&ctx.setSinkId)await ctx.setSinkId(id);else if(audio.setSinkId)await audio.setSinkId(id);else throw 0;
+    localStorage.setItem('ra_sink',id);blog('🔊 Output switched');listOutputs(false)
+  }catch(err){blog('⚠ This browser cannot switch outputs (use system Bluetooth menu).')}};
+if(navigator.mediaDevices)navigator.mediaDevices.addEventListener('devicechange',()=>listOutputs(true));
+$('#btRef').onclick=async()=>{
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}catch(e){}  // permission → shows device names
+  listOutputs(false)};
+$('#btScan').onclick=async()=>{
+  if(!navigator.bluetooth)return blog('⚠ Web Bluetooth not supported here (try Chrome on Android).');
+  try{
+    const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});
+    blog('📶 Found: '+(d.name||'Unnamed device'));
+    try{
+      const s=await d.gatt.connect(),sv=await s.getPrimaryService('battery_service'),ch=await sv.getCharacteristic('battery_level'),v=await ch.readValue();
+      blog('🔋 Battery: '+v.getUint8(0)+'%');
+    }catch(e){blog('ℹ Battery level not shared by this device.')}
+  }catch(e){blog('ℹ Scan cancelled.')}};
+listOutputs(false);blog('Listening for Bluetooth / audio device changes…');
+
+/* ---------- boot ---------- */
+(async()=>{
+  renderSel();await loadTracks();
+  const sk=await kvGet('skin');if(sk)applySkin(sk);
+})();
+</script>
+</body>
+</html>
